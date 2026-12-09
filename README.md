@@ -315,6 +315,17 @@ Do testów lokalnych możesz położyć kopię gry w `web/game/packfile.pak`. Wt
 - Przeglądarka może wyczyścić zapisane dane (tryb prywatny, mało miejsca, czyszczenie danych witryny) – wtedy
   wraca ekran wyboru. Przycisk „Zapomnij plik” usuwa zapamiętaną grę.
 
+### Etap 18: zapamiętywanie gry, które widać
+
+- Gra zapisuje się najpierw w OPFS (prywatny folder strony w przeglądarce; plik jest przesyłany strumieniem, bez
+  kopii w pamięci). Gdy to się nie uda, w IndexedDB. Wynik widać na ekranie: „Gra zapamiętana…” albo „Nie udało
+  się zapamiętać gry (powód), wolne miejsce: … MB”. Wcześniej błąd szedł tylko do konsoli, niewidocznej na
+  telefonie, i nie było wiadomo, czemu gra nie startuje sama.
+- Strona bez zapamiętanej gry mówi wprost: „wskaż plik raz, potem gra będzie startować sama”. Każdy adres
+  (claude.ai, github.io) ma własną pamięć, więc na nowym adresie trzeba wskazać plik jeden raz.
+- Strona publiczna: GitHub Pages z gałęzi `gh-pages` repozytorium `bmwnitz1947-star/Skoki` (budowana przez
+  `tools/build-site.sh`, bez plików gry).
+
 ## Testy
 
 ```

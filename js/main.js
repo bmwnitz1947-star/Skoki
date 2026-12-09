@@ -1482,6 +1482,7 @@ function fail(e) { console.error(e); status('Błąd: ' + e.message); }
 
 async function openPak(pak, label) {
   S.pak = pak;
+  S.pakLabel = label;
   splash(pak).catch(() => {});
   K.cockpit = null; useCockpit();
   Cockpit.load(pak).then((k) => { if (S.pak === pak) { K.cockpit = k; useCockpit(); } }).catch(() => {});
@@ -1542,20 +1543,64 @@ async function memDo(mode, fn) {
     });
   } finally { db.close(); }
 }
+// Two stores, tried in order: OPFS (the page's own folder on the device: the file is streamed in, no copy in
+// memory; Chrome, Edge, Firefox, Safari 17+ where createWritable exists) and IndexedDB (a Blob record).
+const OPFS_NAME = 'packfile.pak';
+async function opfsDir() { return navigator.storage?.getDirectory ? navigator.storage.getDirectory() : null; }
 async function rememberPak(pak) {
-  if (!pak.blob || !window.indexedDB) return;
+  if (!pak.blob) return;
+  const mb = Math.round(pak.blob.size / 1e6);
+  toast(`Zapamiętywanie gry w tej przeglądarce (${mb} MB)…`);
+  await navigator.storage?.persist?.().catch(() => {});
+  const errors = [];
   try {
-    await navigator.storage?.persist?.().catch(() => {});
+    const dir = await opfsDir();
+    if (!dir) throw new Error('brak OPFS');
+    const fh = await dir.getFileHandle(OPFS_NAME, { create: true });
+    if (!fh.createWritable) throw new Error('brak createWritable');
+    const w = await fh.createWritable();
+    await pak.blob.stream().pipeTo(w);
+    const f = await fh.getFile();
+    if (f.size !== pak.blob.size) throw new Error(`zapisano ${f.size} z ${pak.blob.size} B`);
+    return remembered('OPFS');
+  } catch (e) { errors.push('OPFS: ' + (e.message || e.name)); try { (await opfsDir())?.removeEntry(OPFS_NAME); } catch { /* none */ } }
+  try {
+    if (!window.indexedDB) throw new Error('brak IndexedDB');
     await memDo('readwrite', (st) => st.put({ blob: pak.blob, name: pak.label || 'packfile.pak', size: pak.blob.size, at: Date.now() }, MEM.key));
-    $('#forgetbtn').hidden = false;
-    status(`${$('#status').textContent} Zapamiętano w tej przeglądarce: następnym razem gra wczyta się sama.`);
-  } catch (e) { console.warn('remember', e); }
+    return remembered('IndexedDB');
+  } catch (e) { errors.push('IndexedDB: ' + (e.message || e.name)); }
+  let room = '';
+  try { const q = await navigator.storage.estimate(); room = ` Wolne miejsce dla strony: ${Math.round((q.quota - q.usage) / 1e6)} MB.`; } catch { /* unknown */ }
+  console.warn('remember', errors);
+  toast(`Nie udało się zapamiętać gry (${errors.join('; ')}).${room} Następnym razem trzeba będzie wskazać plik ponownie. Tryb prywatny i przeglądarki w aplikacjach często nie pozwalają zapisać.`, true, 15000);
+  status(`Gry nie zapamiętano: ${errors.join('; ')}.${room}`);
 }
+function remembered(where) {
+  $('#forgetbtn').hidden = false;
+  toast('Gra zapamiętana w tej przeglądarce: przy następnym wejściu w link wczyta się sama.');
+  status(`${$('#status').textContent} Zapamiętano (${where}): następnym razem gra wczyta się sama.`);
+}
+// What was remembered: { blob, name, size } from OPFS or IndexedDB, or null.
 async function rememberedPak() {
-  try { return window.indexedDB ? await memDo('readonly', (st) => st.get(MEM.key)) : null; } catch { return null; }
+  try {
+    const dir = await opfsDir();
+    if (dir) { const f = await (await dir.getFileHandle(OPFS_NAME)).getFile(); if (f.size > 1e6) return { blob: f, name: 'packfile.pak', size: f.size, where: 'OPFS' }; }
+  } catch { /* not there */ }
+  try { const m = window.indexedDB ? await memDo('readonly', (st) => st.get(MEM.key)) : null; return m ? { ...m, where: 'IndexedDB' } : null; } catch { return null; }
 }
+// A short message over the game (on a phone the status line is below it, out of sight).
+function toast(text, bad = false, ms = 6000) {
+  const el = $('#toast');
+  el.textContent = text;
+  el.classList.toggle('bad', bad);
+  el.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { el.hidden = true; }, ms);
+}
+$('#toast')?.addEventListener('click', () => { $('#toast').hidden = true; });
 $('#forgetbtn').onclick = async () => {
   try { await memDo('readwrite', (st) => st.delete(MEM.key)); } catch { /* nothing kept */ }
+  try { await (await opfsDir())?.removeEntry(OPFS_NAME); } catch { /* nothing kept */ }
   $('#forgetbtn').hidden = true;
   status('Plik gry usunięty z tej przeglądarki. Przy następnym wejściu trzeba go wskazać ponownie.');
 };
@@ -1573,10 +1618,10 @@ for (const id of ['#pickfile', '#pickfile2']) $(id)?.addEventListener('change', 
   if (window.SKOKI_PUBLISHED) {
     // The published page: start at once with the game file this browser remembered, if any.
     const m = await rememberedPak();
-    if (!m?.blob) return;
+    if (!m?.blob) { pickStatus('Ta przeglądarka nie ma jeszcze zapamiętanej gry: wskaż plik raz, potem gra będzie startować sama.'); return; }
     pickStatus(`Wczytywanie zapamiętanej gry (${Math.round(m.size / 1e6)} MB)…`);
     $('#forgetbtn').hidden = false;
-    try { const p = await Pak.fromFile(m.blob); p.blob = m.blob; await openPak(p, m.name + ' (zapamiętany)'); } catch (e) { pickStatus('Zapamiętany plik nie działa: wskaż go ponownie. ' + (e.message || ''), true); }
+    try { const p = await Pak.fromFile(m.blob); p.blob = m.blob; await openPak(p, `${m.name} (zapamiętany, ${m.where})`); } catch (e) { pickStatus('Zapamiętany plik nie działa: wskaż go ponownie. ' + (e.message || ''), true); }
     return;
   }
   try {
