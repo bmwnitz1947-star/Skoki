@@ -326,6 +326,10 @@ Do testów lokalnych możesz położyć kopię gry w `web/game/packfile.pak`. Wt
 - Strona publiczna: GitHub Pages z gałęzi `gh-pages` repozytorium `bmwnitz1947-star/Skoki` (budowana przez
   `tools/build-site.sh`, bez plików gry).
 
+### Etap 19: zamknięta karta przy wyborze pliku (Android)
+
+Android potrafi zamknąć kartę przeglądarki, gdy otwarty jest systemowy wybór pliku (brak pamięci; zwłaszcza w podglądzie linku otwartym z innej aplikacji, np. Claude). Strona ładuje się wtedy od nowa bez pliku. Dotknięcie „Wybierz plik gry” zostawia znacznik w `sessionStorage` (przeżywa takie przeładowanie w tej samej karcie). Jeśli po starcie znacznik jest, a pliku nie ma, strona pisze to na czerwono zamiast zaczynać po cichu od nowa. Na Androidzie (poza ramką claude.ai) jest przycisk „Otwórz w aplikacji Chrome” (link `intent://…;package=com.android.chrome`). Anulowanie wyboru (`cancel`) zdejmuje znacznik i mówi, że nie wybrano pliku.
+
 ## Testy
 
 ```

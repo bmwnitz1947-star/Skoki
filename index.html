@@ -31,6 +31,8 @@ h1 span{color:var(--acc)}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .pick.big{font-size:16px;padding:12px 20px}
 #emptymsg{min-height:1.4em;font-size:14px}
+.emptyhint{font-size:13px;color:var(--muted);max-width:40em;margin:8px auto 0}
+#openchrome{text-decoration:none}
 .forget{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--muted);cursor:pointer;min-height:40px}
 #emptymsg.bad{color:#c8102e;font-weight:600}
 @media (pointer:coarse){.pick.dir{display:none}.pick.file{background:var(--acc);color:#fff}}
@@ -185,7 +187,9 @@ main:has(#hud:not([hidden])) #info{display:none}
   <canvas id="view"></canvas>
   <div id="empty"><div><b>Wczytaj grę, aby zobaczyć skocznie i skoczka.</b><br>Wskaż plik <code>packfile.pak</code> (z folderu <code>anderes</code> gry) albo archiwum <code>.zip</code> z grą. Na komputerze możesz też wskazać cały folder gry. Wystarczy raz: ta przeglądarka zapamięta plik i przy następnym wejściu gra wczyta się sama.
     <p><label class="pick big">Wybierz plik gry<input id="pickfile2" type="file"></label></p>
-    <p id="emptymsg" role="status" aria-live="polite"></p></div></div>
+    <p id="emptymsg" role="status" aria-live="polite"></p>
+    <p><a id="openchrome" class="pick alt" hidden>Otwórz w aplikacji Chrome</a></p>
+    <p class="emptyhint" id="openhint" hidden>Strona otwarta z innej aplikacji (Claude, Messenger)? Najpewniej działa w Chrome.</p></div></div>
   <div id="asset" hidden></div>
   <div id="info" hidden></div>
   <canvas id="cockpit" aria-hidden="true"></canvas>

@@ -1610,7 +1610,35 @@ $('#pickdir').addEventListener('change', (e) => {
   if (!f) { pickStatus('W tym folderze nie ma pliku packfile.pak. Wskaż folder z zainstalowaną grą (z podfolderem „anderes”).', true); return; }
   openPicked(f, f.webkitRelativePath || f.name);
 });
-for (const id of ['#pickfile', '#pickfile2']) $(id)?.addEventListener('change', (e) => { openPicked(e.target.files[0]); e.target.value = ''; });
+// Android may close the browser tab while its file picker is open (to free memory; often in browsers opened from
+// another app, such as the Claude app's link view): the page then loads again from scratch and the chosen file is
+// lost. A mark in sessionStorage (it survives that reload in the same tab) lets the page say so.
+const PICK_MARK = 'skoki.picking';
+function pickMark(on) { try { on ? sessionStorage.setItem(PICK_MARK, String(Date.now())) : sessionStorage.removeItem(PICK_MARK); } catch { /* no storage */ } }
+function pickReloaded() {
+  try { const t = +sessionStorage.getItem(PICK_MARK); pickMark(false); return t > 0 && Date.now() - t < 15 * 60e3; } catch { return false; }
+}
+const ANDROID = /Android/i.test(navigator.userAgent);
+// Opens this page in the full Chrome app (an Android intent link); elsewhere it is hidden.
+function chromeLink() {
+  const a = $('#openchrome');
+  if (!a) return;
+  // Not inside a frame (the claude.ai preview): there the frame's own address would open, not the game page.
+  let top = false;
+  try { top = window.top === window; } catch { /* cross-origin frame */ }
+  a.hidden = !(ANDROID && window.SKOKI_PUBLISHED === true && top);
+  $('#openhint').hidden = a.hidden;
+  a.href = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+}
+chromeLink();
+for (const id of ['#pickfile', '#pickfile2', '#pickdir']) {
+  const el = $(id);
+  if (!el) continue;
+  el.addEventListener('click', () => { pickMark(true); if (id === '#pickfile2') pickStatus('Wybierz plik packfile.pak (albo .zip z grą)…'); });
+  el.addEventListener('cancel', () => { pickMark(false); pickStatus('Nie wybrano pliku. Dotknij „Wybierz plik gry” i wskaż packfile.pak.'); });
+  if (id !== '#pickdir') el.addEventListener('change', (e) => { pickMark(false); openPicked(e.target.files[0]); e.target.value = ''; });
+}
+$('#pickdir')?.addEventListener('change', () => pickMark(false));
 
 // Dev / test mode: a local copy served next to the page as game/packfile.pak (never published).
 // The published page (artifact.html) sets SKOKI_PUBLISHED and always starts from the picker.
@@ -1618,7 +1646,14 @@ for (const id of ['#pickfile', '#pickfile2']) $(id)?.addEventListener('change', 
   if (window.SKOKI_PUBLISHED) {
     // The published page: start at once with the game file this browser remembered, if any.
     const m = await rememberedPak();
-    if (!m?.blob) { pickStatus('Ta przeglądarka nie ma jeszcze zapamiętanej gry: wskaż plik raz, potem gra będzie startować sama.'); return; }
+    if (!m?.blob) {
+      if (pickReloaded()) {
+        $('#openhint').hidden = true;
+        pickStatus('Przeglądarka zamknęła stronę w trakcie wybierania pliku (telefonowi zabrakło pamięci) i plik nie dotarł do gry. '
+          + (ANDROID ? 'Otwórz grę w aplikacji Chrome przyciskiem poniżej i wskaż plik tam.' : 'Otwórz link w głównej przeglądarce i wskaż plik ponownie.'), true);
+      } else pickStatus('Ta przeglądarka nie ma jeszcze zapamiętanej gry: wskaż plik raz, potem gra będzie startować sama.');
+      return;
+    }
     pickStatus(`Wczytywanie zapamiętanej gry (${Math.round(m.size / 1e6)} MB)…`);
     $('#forgetbtn').hidden = false;
     try { const p = await Pak.fromFile(m.blob); p.blob = m.blob; await openPak(p, `${m.name} (zapamiętany, ${m.where})`); } catch (e) { pickStatus('Zapamiętany plik nie działa: wskaż go ponownie. ' + (e.message || ''), true); }
