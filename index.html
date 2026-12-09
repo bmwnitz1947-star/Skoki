@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skoki 2002 Web</title>
+<style>
+/* VOICE a tool; the 3D view is the content
+   IDEA judges' tower: model list on the left, the jumper in the window
+   COLOUR snow-white / night-navy ground, signal red accent of the Polish edition
+   TYPE system UI sans
+   LAYOUT laptop: 320px sidebar + view; phone: view on top (50%), list below */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0f1520);--panel:light-dark(#ffffff,#161e2b);--line:light-dark(#d5dde6,#273246);--ink:light-dark(#121a26,#e6ebf2);--muted:light-dark(#566375,#97a4b6);--acc:light-dark(#c8102e,#ff4d5e);--accbg:light-dark(#fde7ea,#3a1820);--hover:light-dark(#f0f4f8,#1f2a3b);--field:light-dark(#f6f8fa,#0c121b);--view:light-dark(#cfdcea,#0b111a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-columns:320px minmax(0,1fr);background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;overflow:hidden}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding-left:env(safe-area-inset-left,0px)}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+.lead{color:var(--muted);font-size:13px;margin:0 0 10px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.pick{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:6px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;min-height:40px}
+.pick.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.pick{position:relative;overflow:hidden}
+/* The file input covers the whole button (invisible), so the tap lands on the input itself: some in-app
+   browsers do not open the picker from a label whose input is display:none. No accept filter: phones turn
+   ".pak" into an unknown file type and grey the file out. */
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.pick.big{font-size:16px;padding:12px 20px}
+#emptymsg{min-height:1.4em;font-size:14px}
+.forget{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--muted);cursor:pointer;min-height:40px}
+#emptymsg.bad{color:#c8102e;font-weight:600}
+@media (pointer:coarse){.pick.dir{display:none}.pick.file{background:var(--acc);color:#fff}}
+#status{color:var(--muted);font-size:13px;margin-top:10px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:4px;padding:10px 16px 0}
+.tabs button{font:inherit;font-size:13px;padding:6px 12px;border-radius:5px 5px 0 0;border:1px solid var(--line);border-bottom:none;background:var(--field);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accbg);color:var(--ink);font-weight:600}
+.search{padding:10px 16px}
+input[type=search]{width:100%;padding:8px 10px;font-size:16px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+#list{list-style:none;margin:0;padding:4px 8px;overflow:auto;flex:1;min-height:0}
+#list li.grp{padding:8px 8px 2px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+#list button{all:unset;display:block;width:100%;padding:5px 8px;cursor:pointer;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
+#list button:hover{background:var(--hover)}
+#list button[aria-current=true]{background:var(--accbg);font-weight:600}
+#list small{color:var(--muted);margin-left:6px}
+main{position:relative;min-height:0;background:var(--view)}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted)}
+#empty div{max-width:440px}
+#empty b{color:var(--ink)}
+#controls{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line)}
+#hillbar{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line)}
+#hillbar .seg{display:flex;flex-wrap:wrap;gap:4px}
+#hillbar .go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700;min-width:72px}
+#hillbar .jumpkeys button{touch-action:none;user-select:none;-webkit-user-select:none}
+#hud{position:absolute;left:12px;top:10px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);max-width:min(560px,calc(100% - 24px));pointer-events:none}
+#cockpit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gamehud #hud{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:0}
+#waxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:min(56vh,520px);overflow:auto;margin:8px 0}
+.wax{display:flex;gap:8px;align-items:center;text-align:left;font:inherit;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.wax canvas{width:48px;height:48px;border-radius:4px;background:#000;flex:none}
+.wax span{display:flex;flex-direction:column;gap:2px;min-width:0}.wax small{color:var(--muted);font-size:11px}
+.wax.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+#waxdlg{width:min(760px,calc(100vw - 24px))!important}
+#waxdlg p{margin:0 0 6px;font-size:13px}
+#boardgfx{display:block;width:100%;height:auto}
+.gamehud #board{width:min(400px,calc(100% - 24px))}
+#board.gfx .scroll{position:relative;overflow-x:hidden}
+#board.gfx table{position:absolute;top:0;left:0;clip-path:inset(50%);height:1px;overflow:hidden}
+.gamehud #board .scroll{padding:0 10px 4px}
+#hudmain{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#hudsub{font-size:13px;color:var(--muted)}
+#hudbest{font-size:12px;color:var(--acc)}
+#hudbest:empty{display:none}
+main:has(#hud:not([hidden])) #info{display:none}
+#board{position:absolute;top:10px;right:12px;width:340px;max-height:calc(100% - var(--ctlh,98px) - 34px);display:flex;flex-direction:column;border-radius:8px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);font-size:12px}
+#board header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+#board header button,#boardnext{font:inherit;padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+#boardnext{margin:8px 10px;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.boardbtns{display:flex;gap:0}.boardbtns button{flex:1}
+#podiumbtn{font:inherit;margin:8px 0 8px 10px;padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+#podium{position:absolute;left:12px;top:10px;width:min(420px,calc(100% - 24px));border-radius:8px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);font-size:13px}
+#podium header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#podium header button{font:inherit;padding:4px 10px;border-radius:5px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+#podiumrows{list-style:none;margin:0;padding:6px 10px}
+#podiumrows li{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:8px;padding:3px 0;font-variant-numeric:tabular-nums}
+#podiumrows li.me{font-weight:700}
+#splash{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#dfe9f3;pointer-events:none;z-index:5;opacity:1;transition:opacity .8s}
+#splash.out{opacity:0}
+#view{touch-action:none}
+#touchhint{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);font-size:14px;line-height:1.45;z-index:6;box-shadow:0 6px 24px #0004}
+#touchhint small{color:var(--muted)}
+#listbtn{display:none}
+.compact #hillbar.open #listbtn{display:inline-block}
+#boardnote{margin:6px 10px;color:var(--muted)}
+#board .scroll{overflow:auto;min-height:0}
+#board table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#board th,#board td{padding:3px 6px;text-align:right;white-space:nowrap}
+#board th:nth-child(2),#board td:nth-child(2){text-align:left;white-space:normal}
+#board th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600}
+#board tr.me td{background:var(--accbg);font-weight:700}
+#playerdlg,#waxdlg{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:16px 18px;width:min(360px,calc(100vw - 32px))}
+#playerdlg::backdrop,#waxdlg::backdrop{background:#0006}
+#playerdlg h2,#waxdlg h2{font-size:16px;margin:0 0 10px}
+#playerdlg label,#waxdlg label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:13px;color:var(--muted)}
+#playerdlg input,#playerdlg select,#waxdlg input,#waxdlg select{font:inherit;font-size:16px;padding:7px 9px;border-radius:5px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+#playerdlg .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pgear{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;margin-top:8px}
+.gearpick{display:grid;grid-template-columns:auto 48px auto 1fr;align-items:center;gap:4px;font-size:12px}
+.gearpick canvas{width:48px;height:48px;border-radius:4px;background:#000}
+.gearpick button{font:inherit;width:24px;height:28px;padding:0;border-radius:4px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+@media (max-width:520px){#pgear{grid-template-columns:1fr}}
+#playerdlg .hint,#waxdlg .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+#playerdlg menu,#waxdlg menu{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:0}
+#playerdlg menu button,#waxdlg menu button{font:inherit;padding:7px 14px;border-radius:5px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+#playerdlg menu .go,#waxdlg menu .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+#board.mini .scroll,#board.mini #boardnote{display:none}
+#hillbar button,#hillbar select,#controls button,#controls select{font:inherit;font-size:13px;padding:6px 10px;border-radius:5px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;min-height:34px}
+#controls input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+#hillbar label,#controls label{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+#frame{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:70px}
+#asset{position:absolute;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}
+#asset img{max-width:100%;max-height:80vh;image-rendering:pixelated;background:repeating-conic-gradient(#8884 0 25%,transparent 0 50%) 0 0/16px 16px}
+#asset figure{margin:0;text-align:center}
+#asset figcaption{color:var(--muted);font-size:13px;margin-top:8px}
+#info{position:absolute;top:10px;right:12px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:4px 8px;border-radius:5px;max-width:60%;text-align:right}
+@media (max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:50% 50%;grid-template-rows:50dvh 50dvh}
+  main{grid-row:1}
+  aside{grid-row:2;border-right:none;border-top:1px solid var(--line);padding-left:0}
+  header{padding:10px 16px}
+  .lead{display:none}
+  #controls,#hillbar{left:8px;right:8px;bottom:8px;padding:6px 8px;gap:6px}
+  #hillbar button,#hillbar select{min-height:30px;padding:4px 8px;font-size:12px}
+  #hillbar label{font-size:12px}
+  #hud{left:8px;top:8px;padding:6px 10px}
+  #hudmain{font-size:20px}
+  #info{display:none}
+  #board{top:auto;bottom:calc(var(--ctlh,98px) + 14px);left:8px;right:8px;width:auto;max-height:42%}
+  body.onhill{grid-template-rows:80% auto;grid-template-rows:80dvh auto}
+  #podium{left:8px;right:8px;width:auto}
+}
+/* Phones and small landscape screens on a hill: one row of big thumb buttons, the rest behind "⋯". */
+#morebtn{display:none}
+.compact #morebtn{display:inline-block}
+.compact #hillbar:not(.open)>:not(.jumpkeys),.compact #hillbar:not(.open) .jumpkeys>:not(#jumpbtn,#leanup,#leandown,#againbtn,#morebtn){display:none}
+.compact #hillbar .jumpkeys>button{min-height:44px;min-width:48px;font-size:16px}
+.compact #hillbar #jumpbtn{min-width:96px}
+.compact #hillbar #morebtn{margin-left:auto}
+.compact #hillbar .jumpkeys{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+@media (max-height:500px) and (orientation:landscape){
+  body.onhill{grid-template-columns:1fr;grid-template-rows:100% auto;grid-template-rows:100dvh auto}
+  body.onhill main{grid-row:1}
+  body.onhill aside{grid-row:2;border-right:none;border-top:1px solid var(--line)}
+  #board{max-height:calc(100% - var(--ctlh,98px) - 24px)}
+}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Skoki <span>2002</span> Web</h1>
+    <p class="lead">Silnik w przeglądarce dla Twojej kopii „Skoki Narciarskie 2002 – Polskie Złoto”. Wskaż folder gry albo plik <code>packfile.pak</code> (w folderze <code>anderes</code>). Pliki czyta tylko Twoja przeglądarka.</p>
+    <div class="picks">
+      <label class="pick dir">Folder gry<input id="pickdir" type="file" webkitdirectory multiple></label>
+      <label class="pick alt file">packfile.pak<input id="pickfile" type="file"></label>
+      <button id="forgetbtn" class="forget" hidden title="Usuń zapamiętany plik gry z tej przeglądarki">Zapomnij plik</button>
+    </div>
+    <div id="status">Nie wczytano gry.</div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button id="tabhills" role="tab" aria-selected="true">Skocznie</button>
+    <button id="tabmodels" role="tab" aria-selected="false">Modele</button>
+    <button id="tabassets" role="tab" aria-selected="false">Grafika, dźwięk</button>
+  </div>
+  <div class="search"><input id="filter" type="search" placeholder="Szukaj…" aria-label="Szukaj"></div>
+  <ul id="list"></ul>
+</aside>
+<main>
+  <canvas id="view"></canvas>
+  <div id="empty"><div><b>Wczytaj grę, aby zobaczyć skocznie i skoczka.</b><br>Wskaż plik <code>packfile.pak</code> (z folderu <code>anderes</code> gry) albo archiwum <code>.zip</code> z grą. Na komputerze możesz też wskazać cały folder gry. Wystarczy raz: ta przeglądarka zapamięta plik i przy następnym wejściu gra wczyta się sama.
+    <p><label class="pick big">Wybierz plik gry<input id="pickfile2" type="file"></label></p>
+    <p id="emptymsg" role="status" aria-live="polite"></p></div></div>
+  <div id="asset" hidden></div>
+  <div id="info" hidden></div>
+  <canvas id="cockpit" aria-hidden="true"></canvas>
+  <canvas id="splash" hidden aria-hidden="true"></canvas>
+  <div id="touchhint" hidden role="status"><b>Sterowanie palcem</b><br>Stuknij ekran: start, wybicie na progu, telemark.<br>W locie przeciągnij w górę / w dół: sylwetka do przodu / do tyłu.<br>Dwa palce: kamera. <small>(stuknij, aby zamknąć)</small></div>
+  <div id="hud" hidden aria-live="polite">
+    <div id="hudmain"></div>
+    <div id="hudsub"></div>
+    <div id="hudbest"></div>
+  </div>
+  <section id="board" hidden aria-label="Wyniki zawodów">
+    <header><b id="boardtitle"></b><span><button id="boardmode" hidden>Klasyfikacja</button> <button id="boardhide" title="Zwiń / rozwiń tabelę">▾</button></span></header>
+    <p id="boardnote"></p>
+    <div class="scroll"><canvas id="boardgfx" hidden></canvas><table><thead><tr><th>#</th><th>Zawodnik</th><th></th><th>1.</th><th>2.</th><th>pkt</th></tr></thead><tbody id="boardrows"></tbody></table></div>
+    <div class="boardbtns"><button id="podiumbtn" hidden title="Podium z modeli gry (PODEST.ES, SIEG*.ES)">Dekoracja</button><button id="boardnext" hidden>Nowe zawody</button></div>
+  </section>
+  <section id="podium" hidden aria-label="Dekoracja zwycięzców">
+    <header><b id="podiumtitle"></b><button id="podiumclose">Wyniki</button></header>
+    <ol id="podiumrows"></ol>
+  </section>
+  <dialog id="playerdlg">
+    <form method="dialog">
+      <h2>Twój zawodnik</h2>
+      <label>Imię i nazwisko <input id="pname" maxlength="28" autocomplete="off"></label>
+      <label>Kraj <select id="pcountry"></select></label>
+      <div class="looks">
+        <label>Kombinezon <select id="psuit"></select></label>
+        <label>Kask <select id="phelmet"></select></label>
+        <label>Twarz <select id="pface"></select></label>
+      </div>
+      <div id="pgear" class="gear" aria-label="Sprzęt"></div>
+      <p class="hint">Kraje z pliku gry <code>DATA/LAND.TXT</code>, stroje i sprzęt z <code>GFX/SPRINGER</code>, obrazki sprzętu z <code>GFX/MENU/SHOPGRAPHIC</code>. Sprzęt zmienia tylko wygląd (w grze nie znaleźliśmy jego parametrów). Zapis tylko w tej przeglądarce.</p>
+      <menu><button value="cancel">Anuluj</button><button id="psave" value="ok" class="go">Zapisz</button></menu>
+    </form>
+  </dialog>
+  <dialog id="waxdlg" aria-label="Smar do nart">
+    <form method="dialog">
+      <h2>Smar do nart</h2>
+      <p id="waxweather"></p>
+      <p class="hint">Smary i ich opis z tabeli w <code>ski2002.exe</code>, obrazki z <code>GFX/MENU/SHOPGRAPHIC</code>. Ile dał smar, widać po skoku.</p>
+      <div id="waxlist"></div>
+      <menu><button value="cancel">Anuluj</button><button value="ok" class="go">Wybierz</button></menu>
+    </form>
+  </dialog>
+  <div id="hillbar" hidden>
+    <span class="seg jumpkeys">
+      <button id="jumpbtn" class="go" title="Spacja: start, wybicie na progu, telemark przed lądowaniem">SKOK</button>
+      <button id="leanup" title="Strzałka w górę: pochyl do przodu">▲</button>
+      <button id="leandown" title="Strzałka w dół: wyprostuj">▼</button>
+      <button id="againbtn" title="R: od nowa">↺</button>
+      <button id="morebtn" aria-expanded="false" title="Więcej przycisków">⋯</button>
+      <button id="listbtn" title="Lista skoczni i modeli pod grą">Skocznie</button>
+      <button id="contestbtn" title="Dwie serie z zawodnikami komputerowymi z plików gry">Zawody</button>
+      <button id="playerbtn" title="Imię i kraj w zawodach">Gracz: Ty</button>
+      <button id="wcbtn" title="Sezon według kalendarza z plików gry, punkty PŚ, zapis w przeglądarce">Puchar Świata</button>
+      <button id="waxbtn" title="Smar do nart (tabela z ski2002.exe): dobrany do pogody daje większą prędkość na progu">Smar</button>
+    </span>
+    <span class="seg" role="group" aria-label="Kamera">
+      <button data-cam="side">Cała skocznia</button>
+      <button data-cam="top">Z belki</button>
+      <button data-cam="edge">Przy progu</button>
+      <button data-cam="k">Punkt K</button>
+    </span>
+    <label><input id="showprofile" type="checkbox"> profil i punkt K</label>
+    <label><input id="showjumper" type="checkbox" checked> skoczek</label>
+    <label title="Tablice i czcionki z grafiki gry (GFX/COCKPIT, FONT/POL)"><input id="gamehud" type="checkbox" checked> grafika gry</label>
+    <label><input id="sound" type="checkbox" checked> dźwięk</label>
+    <label title="Pokazuj skoki zawodników komputerowych (Spacja pomija)"><input id="watch" type="checkbox"> rywale</label>
+    <label><input id="watchfast" type="checkbox" checked> ×3</label>
+    <label>jakość <select id="quality" aria-label="Jakość">
+      <option value="high">wysoka</option>
+      <option value="normal" selected>normalna</option>
+      <option value="low">niska</option>
+    </select></label>
+  </div>
+  <div id="controls" hidden>
+    <button id="play" aria-label="Odtwórz">▶</button>
+    <select id="clip" aria-label="Animacja"></select>
+    <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Klatka">
+    <span id="frame">0 / 0</span>
+    <label id="skiwrap"><input id="skis" type="checkbox" checked> narty</label>
+  </div>
+</main>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script>if (matchMedia('(max-width:760px)').matches) document.getElementById('quality').value = 'low';</script>
+<script>window.SKOKI_PUBLISHED = true;</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
