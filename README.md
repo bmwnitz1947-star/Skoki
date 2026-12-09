@@ -330,6 +330,15 @@ Do testów lokalnych możesz położyć kopię gry w `web/game/packfile.pak`. Wt
 
 Android potrafi zamknąć kartę przeglądarki, gdy otwarty jest systemowy wybór pliku (brak pamięci; zwłaszcza w podglądzie linku otwartym z innej aplikacji, np. Claude). Strona ładuje się wtedy od nowa bez pliku. Dotknięcie „Wybierz plik gry” zostawia znacznik w `sessionStorage` (przeżywa takie przeładowanie w tej samej karcie). Jeśli po starcie znacznik jest, a pliku nie ma, strona pisze to na czerwono zamiast zaczynać po cichu od nowa. Na Androidzie (poza ramką claude.ai) jest przycisk „Otwórz w aplikacji Chrome” (link `intent://…;package=com.android.chrome`). Anulowanie wyboru (`cancel`) zdejmuje znacznik i mówi, że nie wybrano pliku.
 
+### Etap 20: tryb demo (gra bez plików gry)
+
+`js/demo.js` buduje w przeglądarce zastępczą „paczkę” z tym samym interfejsem co `Pak` (`has`/`get`/`list`) i w tych samych formatach (ES, `DATA/PROFILE`, TXT, WAV), więc reszta silnika działa bez zmian. Wszystko jest nasze, nic nie pochodzi z gry:
+- 20 skoczni z liczb tabeli skoczni (`hills.js`: długość i kąt najazdu, punkt K). Najazd: prosta, łuk, próg 6,5 m pod kątem 11°. Zeskok: bula, nachylenie 34–38°, wypłaszczenie, wybieg. Do tego śnieg z oświetleniem w kolorach wierzchołków, tory, bandy, linie co 10 m i czerwona linia K, wieża sędziów, drzewa, publiczność, niebo i góry. Idealny skok ląduje tuż za K na wszystkich 20 skoczniach (test).
+- Skoczek z prostopadłościanów z bankiem 218 póz w kluczach gry (`POSE`: najazd, wybicie, lot w stylu V, telemark, stanie, upadek) i narty do niego.
+- Wymyśleni rywale (`COMPUTERGEGNER_POL.TXT`), kraje (`LAND.TXT`), kalendarz Pucharu Świata (`RAMPS.TXT`) i dźwięki syntezowane w kodzie (najazd, wybicie, wiatr, lądowanie, upadek, publiczność, dzwonki, fanfara).
+
+Opublikowana strona bez zapamiętanej gry startuje od razu w trybie demo; przycisk „packfile.pak” podmienia demo na prawdziwą grę. Na ekranie startowym jest też przycisk „Graj bez pliku (demo)”. Podium, sprzęt ze sklepu i panele z gry są dostępne tylko z prawdziwym plikiem.
+
 ## Testy
 
 ```

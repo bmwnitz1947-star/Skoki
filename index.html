@@ -33,6 +33,7 @@ h1 span{color:var(--acc)}
 #emptymsg{min-height:1.4em;font-size:14px}
 .emptyhint{font-size:13px;color:var(--muted);max-width:40em;margin:8px auto 0}
 #openchrome{text-decoration:none}
+.demonote{font-size:13px;color:var(--muted);margin:8px 0 0}
 .forget{font:inherit;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--muted);cursor:pointer;min-height:40px}
 #emptymsg.bad{color:#c8102e;font-weight:600}
 @media (pointer:coarse){.pick.dir{display:none}.pick.file{background:var(--acc);color:#fff}}
@@ -173,6 +174,7 @@ main:has(#hud:not([hidden])) #info{display:none}
       <label class="pick alt file">packfile.pak<input id="pickfile" type="file"></label>
       <button id="forgetbtn" class="forget" hidden title="Usuń zapamiętany plik gry z tej przeglądarki">Zapomnij plik</button>
     </div>
+    <p id="demonote" class="demonote" hidden><b>Tryb demo:</b> skocznie, skoczek i dźwięki wygenerowane przez silnik (bez plików gry). Masz <code>packfile.pak</code> z gry? Wczytaj go przyciskiem powyżej, a pojawi się oryginalna grafika.</p>
     <div id="status">Nie wczytano gry.</div>
   </header>
   <div class="tabs" role="tablist">
@@ -188,6 +190,7 @@ main:has(#hud:not([hidden])) #info{display:none}
   <div id="empty"><div><b>Wczytaj grę, aby zobaczyć skocznie i skoczka.</b><br>Wskaż plik <code>packfile.pak</code> (z folderu <code>anderes</code> gry) albo archiwum <code>.zip</code> z grą. Na komputerze możesz też wskazać cały folder gry. Wystarczy raz: ta przeglądarka zapamięta plik i przy następnym wejściu gra wczyta się sama.
     <p><label class="pick big">Wybierz plik gry<input id="pickfile2" type="file"></label></p>
     <p id="emptymsg" role="status" aria-live="polite"></p>
+    <p><button id="demobtn" class="pick alt" type="button">Graj bez pliku (demo)</button></p>
     <p><a id="openchrome" class="pick alt" hidden>Otwórz w aplikacji Chrome</a></p>
     <p class="emptyhint" id="openhint" hidden>Strona otwarta z innej aplikacji (Claude, Messenger)? Najpewniej działa w Chrome.</p></div></div>
   <div id="asset" hidden></div>

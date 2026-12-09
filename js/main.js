@@ -7,6 +7,7 @@ import { Contest, parseOpponents, parseCountries } from './contest.js';
 import { Sound } from './sound.js';
 import { decodeBMP } from './bmp.js';
 import { Cockpit, loadImage } from './cockpit.js';
+import { DemoPak } from './demo.js';
 import { outfitFiles, skiFiles, GEAR, gearPicture } from './outfit.js';
 import { WAXES, SNOW, MOISTURE, QUALITY as WAX_QUALITY, makeWeather, weatherText, waxGlide, waxPicture } from './wax.js';
 import { decodePIC } from './pic.js';
@@ -1483,6 +1484,7 @@ function fail(e) { console.error(e); status('Błąd: ' + e.message); }
 async function openPak(pak, label) {
   S.pak = pak;
   S.pakLabel = label;
+  if ($('#demonote')) $('#demonote').hidden = !pak.demo;
   splash(pak).catch(() => {});
   K.cockpit = null; useCockpit();
   Cockpit.load(pak).then((k) => { if (S.pak === pak) { K.cockpit = k; useCockpit(); } }).catch(() => {});
@@ -1605,6 +1607,18 @@ $('#forgetbtn').onclick = async () => {
   status('Plik gry usunięty z tej przeglądarki. Przy następnym wejściu trzeba go wskazać ponownie.');
 };
 window.skoki.rememberedPak = rememberedPak;
+
+// Demo mode (demo.js): hills, jumper, opponents and sounds generated in the browser, for players without the
+// game files. The published page starts with it when this browser has no remembered game.
+async function startDemo() {
+  await openPak(new DemoPak(), 'Tryb demo');
+  $('#demonote').hidden = false;
+  toast('Tryb demo: grafika i dźwięki wygenerowane przez silnik. Dotknij ekranu, aby skoczyć.', false, 6000);
+}
+$('#demobtn')?.addEventListener('click', () => startDemo());
+window.skoki.startDemo = startDemo;
+window.skoki.loadModel = loadModel;
+window.skoki.modelPose = (clip, f) => { S.clip = clip; applyClip(); showFrame(f); };
 $('#pickdir').addEventListener('change', (e) => {
   const f = [...e.target.files].find((x) => x.name.toLowerCase() === 'packfile.pak');
   if (!f) { pickStatus('W tym folderze nie ma pliku packfile.pak. Wskaż folder z zainstalowaną grą (z podfolderem „anderes”).', true); return; }
@@ -1647,11 +1661,12 @@ $('#pickdir')?.addEventListener('change', () => pickMark(false));
     // The published page: start at once with the game file this browser remembered, if any.
     const m = await rememberedPak();
     if (!m?.blob) {
-      if (pickReloaded()) {
-        $('#openhint').hidden = true;
-        pickStatus('Przeglądarka zamknęła stronę w trakcie wybierania pliku (telefonowi zabrakło pamięci) i plik nie dotarł do gry. '
-          + (ANDROID ? 'Otwórz grę w aplikacji Chrome przyciskiem poniżej i wskaż plik tam.' : 'Otwórz link w głównej przeglądarce i wskaż plik ponownie.'), true);
-      } else pickStatus('Ta przeglądarka nie ma jeszcze zapamiętanej gry: wskaż plik raz, potem gra będzie startować sama.');
+      // No game kept here: play the demo at once, unless the page was just reloaded while the file picker was
+      // open (then say so, so the player can retry the pick or move to Chrome).
+      if (!pickReloaded()) { startDemo(); return; }
+      $('#openhint').hidden = true;
+      pickStatus('Przeglądarka zamknęła stronę w trakcie wybierania pliku (telefonowi zabrakło pamięci) i plik nie dotarł do gry. '
+        + (ANDROID ? 'Otwórz grę w aplikacji Chrome przyciskiem poniżej i wskaż plik tam, albo graj w demo.' : 'Otwórz link w głównej przeglądarce i wskaż plik ponownie, albo graj w demo.'), true);
       return;
     }
     pickStatus(`Wczytywanie zapamiętanej gry (${Math.round(m.size / 1e6)} MB)…`);
