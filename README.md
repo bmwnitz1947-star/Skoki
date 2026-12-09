@@ -339,6 +339,10 @@ Android potrafi zamknąć kartę przeglądarki, gdy otwarty jest systemowy wybó
 
 Opublikowana strona bez zapamiętanej gry startuje od razu w trybie demo; przycisk „packfile.pak” podmienia demo na prawdziwą grę. Na ekranie startowym jest też przycisk „Graj bez pliku (demo)”. Podium, sprzęt ze sklepu i panele z gry są dostępne tylko z prawdziwym plikiem.
 
+### Etap 21: opis projektu z czytaniem na głos
+
+`opis.html` (link „O projekcie” pod przyciskami wyboru pliku) to opis całego projektu dla gracza: co to jest, jak grać, tryby, tryb demo, gra z własnym plikiem, telefon, prawa autorskie, jak to powstało. Każdą część i całość można odsłuchać: czyta przeglądarka (Web Speech API), polskim głosem urządzenia, jeśli taki jest. Czyta zdanie po zdaniu, bo dłuższe teksty niektóre telefony ucinają, i podświetla czytaną część. Są przyciski pauzy i stopu.
+
 ## Testy
 
 ```

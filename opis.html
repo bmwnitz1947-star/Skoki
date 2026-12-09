@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skoki 2002 Web – opis projektu</title>
+<style>
+:root{--ink:#16202c;--muted:#566476;--bg:#f6f8fb;--card:#fff;--line:#dde3ea;--acc:#c8102e;--accbg:#fde8eb;--hl:#fff3c4}
+@media (prefers-color-scheme:dark){:root{--ink:#e8edf3;--muted:#a3b0bf;--bg:#10151c;--card:#18202a;--line:#2a3542;--accbg:#3a1a20;--hl:#4a3f10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:26px;line-height:1.2;margin:8px 0 4px}
+h1 b{color:var(--acc)}
+h2{font-size:20px;margin:28px 0 8px}
+.lead{color:var(--muted);margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px 12px;margin:12px 0}
+section.reading{background:var(--hl)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+a{color:var(--acc)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,.btn{font:inherit;font-weight:600;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.alt,.btn.alt{background:transparent;color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.speak{font-size:13px;padding:4px 10px;min-height:32px;float:right;margin-top:14px}
+#player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+#player small{color:var(--muted);width:100%;text-align:center}
+#player button{padding:10px 14px}
+code{font-size:.92em}
+</style>
+</head>
+<body>
+<main>
+<h1>Skoki <b>2002</b> Web</h1>
+<p class="lead">Opis całego projektu: silnik w przeglądarce dla gry „Skoki Narciarskie 2002 – Polskie Złoto”. Możesz to przeczytać albo posłuchać: przycisk na dole czyta całość, a przy każdej części jest osobny przycisk.</p>
+<div class="top">
+  <a class="btn" href="./">Wróć do gry</a>
+</div>
+
+<section id="s-co">
+<h2>Co to jest</h2>
+<p>To nowy silnik gry „Skoki Narciarskie 2002 – Polskie Złoto”, napisany od zera tak, żeby działał w zwykłej przeglądarce: na komputerze i na telefonie, bez instalowania czegokolwiek. Nie trzeba żadnej aplikacji ani pliku APK. Wystarczy wejść w link.</p>
+<p>Gra działa na dwa sposoby. Bez żadnych plików startuje od razu tryb demo: skocznie, skoczka, rywali i dźwięki generuje sam silnik. Jeśli masz własną kopię gry, możesz wskazać jej plik <code>packfile.pak</code>, a silnik pokaże oryginalną grafikę, dźwięki i zawodników z 2002 roku.</p>
+</section>
+
+<section id="s-graj">
+<h2>Jak grać</h2>
+<ul>
+<li>Stuknij ekran albo przycisk SKOK: skoczek rusza z belki i zjeżdża po najeździe.</li>
+<li>Stuknij jeszcze raz dokładnie na progu: to wybicie. Im bliżej krawędzi progu, tym lepsze.</li>
+<li>W locie przeciągnij palcem w górę, żeby pochylić skoczka do przodu, albo w dół, żeby go wyprostować. Strzałki w górę i w dół robią to samo. Dobra sylwetka to dłuższy lot.</li>
+<li>Tuż przed lądowaniem stuknij jeszcze raz: to telemark, za który sędziowie dają lepsze noty. Bez niego noty są niższe.</li>
+<li>Na komputerze: Spacja to start, wybicie i telemark, strzałki to sylwetka, litera R zaczyna skok od nowa.</li>
+<li>Dwa palce albo prawy przycisk myszy przesuwają kamerę.</li>
+</ul>
+</section>
+
+<section id="s-tryby">
+<h2>Tryby gry</h2>
+<ul>
+<li>Pojedynczy skok na dowolnej z dwudziestu skoczni: od Zakopanego, przez Oberstdorf i Innsbruck, po mamucie w Planicy i Harrachovie.</li>
+<li>Zawody: dwie serie z zawodnikami sterowanymi przez komputer, punkty za odległość i noty, tabela wyników.</li>
+<li>Puchar Świata: cały sezon według kalendarza, punkty za miejsca, zapis postępów w przeglądarce.</li>
+<li>Profil gracza: imię i kraj w zawodach, a z plikiem gry także strój i sprzęt.</li>
+<li>Wiatr i pogoda: wiatr pod narty albo w plecy zmienia długość skoku, strzałka pokazuje jego kierunek i siłę. Temperatura i rodzaj śniegu wpływają na dobór smaru do nart.</li>
+</ul>
+</section>
+
+<section id="s-demo">
+<h2>Tryb demo</h2>
+<p>Tryb demo powstał dla graczy, którzy nie mają plików gry. Wszystko w nim jest zrobione przez silnik, nic nie pochodzi z oryginalnej gry:</p>
+<ul>
+<li>Dwadzieścia skoczni zbudowanych na podstawie wymiarów prawdziwych obiektów: długości i kąta najazdu oraz punktu K. Mają tory, linie co dziesięć metrów, czerwoną linię punktu K, wieżę sędziów, drzewa, kibiców, góry i niebo.</li>
+<li>Skoczek zbudowany z prostych brył, z pozycją najazdową, wybiciem, lotem stylem V, telemarkiem i upadkiem.</li>
+<li>Wymyśleni rywale z piętnastu krajów i kalendarz Pucharu Świata.</li>
+<li>Dźwięki wygenerowane w kodzie: szum nart, wybicie, wiatr w locie, lądowanie, okrzyki i brawa kibiców, dzwonki i fanfara.</li>
+</ul>
+<p>Idealny skok ląduje tuż za punktem K, na przykład około stu dwudziestu siedmiu metrów na Wielkiej Krokwi.</p>
+</section>
+
+<section id="s-plik">
+<h2>Gra z własnym plikiem</h2>
+<p>Z oryginalnym plikiem <code>packfile.pak</code> z folderu <code>anderes</code> gry silnik odczytuje prawie wszystko, co gra ma w środku:</p>
+<ul>
+<li>Modele trójwymiarowe skoczni, nieba i skoczków z ich animacjami.</li>
+<li>Stroje, gogle, rękawice, buty i narty, w tym wybór sprzętu ze sklepu.</li>
+<li>Listę prawdziwych zawodników, kalendarz i kraje z plików danych.</li>
+<li>Dźwięki gry, głos z menu, publiczność na trybunach, kolejkę linową i ptaki.</li>
+<li>Tablice wyników, czcionki i strzałkę wiatru z grafiki gry, ekran tytułowy oraz dekorację na podium z medalami i fanfarą.</li>
+</ul>
+<p>Plik można wskazać bezpośrednio albo jako archiwum ZIP. Przeglądarka zapamiętuje go na tym urządzeniu, więc przy następnym wejściu gra wczyta się sama. Przycisk „Zapomnij plik” go usuwa.</p>
+</section>
+
+<section id="s-telefon">
+<h2>Na telefonie</h2>
+<ul>
+<li>Na telefonie obraz zajmuje większość ekranu, a pod spodem jest jeden rząd dużych przycisków. Reszta opcji kryje się pod trzema kropkami.</li>
+<li>Sterowanie palcem działa jak myszą na komputerze.</li>
+<li>Wybór pliku działa także na telefonach. Jeśli przeglądarka zamknie stronę w trakcie wybierania pliku, co zdarza się na Androidzie przy braku pamięci, strona napisze to wprost i zaproponuje otwarcie w aplikacji Chrome.</li>
+</ul>
+</section>
+
+<section id="s-prawa">
+<h2>Prawa autorskie i prywatność</h2>
+<p>Gra „Skoki Narciarskie 2002 – Polskie Złoto” jest chroniona prawem autorskim. Dlatego strona nie zawiera żadnych plików gry i nigdy ich nie wysyła do internetu. Plik wskazany przez gracza jest czytany tylko w jego przeglądarce i zostaje na jego urządzeniu. Tryb demo to w całości własna, zastępcza grafika i dźwięki.</p>
+</section>
+
+<section id="s-jak">
+<h2>Jak to powstało</h2>
+<ul>
+<li>Formaty plików gry zostały odczytane z jej programu: archiwum z kompresją, modele trójwymiarowe, obrazy, czcionki, dźwięki i pliki danych.</li>
+<li>Obraz rysuje biblioteka three.js w WebGL. Fizyka skoku jest własna: najazd z tarciem dobranym tak, żeby prędkość na progu zgadzała się z tabelą skoczni, a w locie siła nośna i opór zależne od sylwetki i wiatru.</li>
+<li>Projekt powstawał w dwudziestu etapach, od podglądu modeli, przez skoki, zawody, Puchar Świata i pogodę, po wersję na telefon i tryb demo.</li>
+<li>Działanie sprawdzają testy automatyczne: trzydzieści pięć testów formatów i fizyki oraz siedemdziesiąt testów w prawdziwej przeglądarce, także na ekranie telefonu.</li>
+</ul>
+</section>
+</main>
+
+<div id="player">
+  <button id="playall" type="button">🔊 Czytaj całość</button>
+  <button id="pause" class="alt" type="button" disabled>Pauza</button>
+  <button id="stop" class="alt" type="button" disabled>Stop</button>
+  <small id="voiceinfo"></small>
+</div>
+
+<script>
+// Reading aloud with the browser's own speech (Web Speech API), in a Polish voice when the device has one.
+(() => {
+  const synth = window.speechSynthesis;
+  const info = document.getElementById('voiceinfo');
+  const sections = [...document.querySelectorAll('main section')];
+  const playAll = document.getElementById('playall'), pause = document.getElementById('pause'), stop = document.getElementById('stop');
+  if (!synth || !window.SpeechSynthesisUtterance) {
+    playAll.disabled = true;
+    info.textContent = 'Ta przeglądarka nie umie czytać na głos. Spróbuj w Chrome albo Safari.';
+    return;
+  }
+  let voice = null;
+  const pickVoice = () => {
+    const vs = synth.getVoices();
+    voice = vs.find((v) => /^pl(-|_|$)/i.test(v.lang) && v.localService) || vs.find((v) => /^pl/i.test(v.lang)) || null;
+    info.textContent = voice ? `Głos: ${voice.name}` : (vs.length ? 'Brak polskiego głosu w telefonie: czytanie może brzmieć obco (Ustawienia → Zamiana tekstu na mowę).' : '');
+  };
+  pickVoice();
+  synth.addEventListener?.('voiceschanged', pickVoice);
+
+  let queue = [], current = null, paused = false;
+  // Text of a section: heading, paragraphs and list items as sentences (code names read as words).
+  const textOf = (sec) => [...sec.querySelectorAll('h2, p, li')].map((el) => el.textContent.replace(/packfile\.pak/g, 'packfile kropka pak').trim()).map((t) => (/[.!?:]$/.test(t) ? t : t + '.'));
+  const mark = (sec) => { sections.forEach((s) => s.classList.toggle('reading', s === sec)); sec?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const ui = (on) => { pause.disabled = stop.disabled = !on; pause.textContent = 'Pauza'; paused = false; };
+  function next() {
+    current = queue.shift();
+    if (!current) { mark(null); ui(false); return; }
+    mark(current.sec);
+    // One utterance per sentence: long texts get cut off on some phones.
+    const parts = textOf(current.sec);
+    parts.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'pl-PL';
+      if (voice) u.voice = voice;
+      u.rate = 1;
+      if (i === parts.length - 1) u.onend = () => { if (current) next(); };
+      synth.speak(u);
+    });
+  }
+  function start(list) {
+    synth.cancel();
+    queue = list.map((sec) => ({ sec }));
+    ui(true);
+    next();
+  }
+  playAll.onclick = () => start(sections);
+  pause.onclick = () => {
+    if (paused) { synth.resume(); pause.textContent = 'Pauza'; } else { synth.pause(); pause.textContent = 'Wznów'; }
+    paused = !paused;
+  };
+  stop.onclick = () => { queue = []; current = null; synth.cancel(); mark(null); ui(false); };
+  for (const sec of sections) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'alt speak'; b.textContent = '🔊 Czytaj';
+    b.onclick = () => start([sec]);
+    sec.insertBefore(b, sec.firstChild);
+  }
+  // Stop reading when the page goes away (some phones keep talking otherwise).
+  addEventListener('pagehide', () => synth.cancel());
+})();
+</script>
+</body>
+</html>
