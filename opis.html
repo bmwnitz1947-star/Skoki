@@ -33,7 +33,7 @@ code{font-size:.92em}
 <body>
 <main>
 <h1>Skoki <b>2002</b> Web</h1>
-<p class="lead">Opis całego projektu: silnik w przeglądarce dla gry „Skoki Narciarskie 2002 – Polskie Złoto”. Możesz to przeczytać albo posłuchać: przycisk na dole czyta całość, a przy każdej części jest osobny przycisk.</p>
+<p class="lead">Opis całego projektu: silnik w przeglądarce dla gry „Skoki Narciarskie 2002 – Polskie Złoto”. Możesz to przeczytać albo posłuchać: przycisk na dole czyta całość, a przy każdej części jest osobny przycisk. Czyta głos syntetyczny z nagrań, więc działa na każdym telefonie.</p>
 <div class="top">
   <a class="btn" href="./">Wróć do gry</a>
 </div>
@@ -125,66 +125,41 @@ code{font-size:.92em}
 </div>
 
 <script>
-// Reading aloud with the browser's own speech (Web Speech API), in a Polish voice when the device has one.
+// Reading aloud: recordings of each section (audio/<id>.mp3, made by tools/make-voice.py with espeak-ng), played
+// by a plain <audio> element, so it works on every phone and browser without the device's own speech engine.
 (() => {
-  const synth = window.speechSynthesis;
   const info = document.getElementById('voiceinfo');
   const sections = [...document.querySelectorAll('main section')];
   const playAll = document.getElementById('playall'), pause = document.getElementById('pause'), stop = document.getElementById('stop');
-  if (!synth || !window.SpeechSynthesisUtterance) {
-    playAll.disabled = true;
-    info.textContent = 'Ta przeglądarka nie umie czytać na głos. Spróbuj w Chrome albo Safari.';
-    return;
-  }
-  let voice = null;
-  const pickVoice = () => {
-    const vs = synth.getVoices();
-    voice = vs.find((v) => /^pl(-|_|$)/i.test(v.lang) && v.localService) || vs.find((v) => /^pl/i.test(v.lang)) || null;
-    info.textContent = voice ? `Głos: ${voice.name}` : (vs.length ? 'Brak polskiego głosu w telefonie: czytanie może brzmieć obco (Ustawienia → Zamiana tekstu na mowę).' : '');
-  };
-  pickVoice();
-  synth.addEventListener?.('voiceschanged', pickVoice);
-
-  let queue = [], current = null, paused = false;
-  // Text of a section: heading, paragraphs and list items as sentences (code names read as words).
-  const textOf = (sec) => [...sec.querySelectorAll('h2, p, li')].map((el) => el.textContent.replace(/packfile\.pak/g, 'packfile kropka pak').trim()).map((t) => (/[.!?:]$/.test(t) ? t : t + '.'));
+  const audio = new Audio();
+  audio.preload = 'auto';
+  let queue = [], current = null;
+  window.reader = { audio, get current() { return current?.id || null; } }; // test hook
   const mark = (sec) => { sections.forEach((s) => s.classList.toggle('reading', s === sec)); sec?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  const ui = (on) => { pause.disabled = stop.disabled = !on; pause.textContent = 'Pauza'; paused = false; };
+  const ui = (on) => { pause.disabled = stop.disabled = !on; pause.textContent = 'Pauza'; };
+  info.textContent = 'Głos syntetyczny (nagrania). Podgłoś multimedia i wyłącz tryb cichy.';
   function next() {
-    current = queue.shift();
+    current = queue.shift() || null;
     if (!current) { mark(null); ui(false); return; }
-    mark(current.sec);
-    // One utterance per sentence: long texts get cut off on some phones.
-    const parts = textOf(current.sec);
-    parts.forEach((t, i) => {
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = 'pl-PL';
-      if (voice) u.voice = voice;
-      u.rate = 1;
-      if (i === parts.length - 1) u.onend = () => { if (current) next(); };
-      synth.speak(u);
-    });
+    mark(current);
+    audio.src = `audio/${current.id}.mp3`;
+    audio.play().catch((e) => { info.textContent = 'Nie udało się odtworzyć nagrania: ' + (e.message || e.name) + '. Sprawdź głośność i spróbuj jeszcze raz.'; ui(false); });
   }
-  function start(list) {
-    synth.cancel();
-    queue = list.map((sec) => ({ sec }));
-    ui(true);
-    next();
-  }
+  audio.addEventListener('ended', next);
+  audio.addEventListener('error', () => { info.textContent = 'Nie udało się wczytać nagrania (sprawdź internet).'; ui(false); mark(null); });
+  function start(list) { audio.pause(); queue = [...list]; ui(true); next(); }
   playAll.onclick = () => start(sections);
   pause.onclick = () => {
-    if (paused) { synth.resume(); pause.textContent = 'Pauza'; } else { synth.pause(); pause.textContent = 'Wznów'; }
-    paused = !paused;
+    if (audio.paused) { audio.play().catch(() => {}); pause.textContent = 'Pauza'; } else { audio.pause(); pause.textContent = 'Wznów'; }
   };
-  stop.onclick = () => { queue = []; current = null; synth.cancel(); mark(null); ui(false); };
+  stop.onclick = () => { queue = []; current = null; audio.pause(); audio.removeAttribute('src'); audio.load(); mark(null); ui(false); };
   for (const sec of sections) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'alt speak'; b.textContent = '🔊 Czytaj';
     b.onclick = () => start([sec]);
     sec.insertBefore(b, sec.firstChild);
   }
-  // Stop reading when the page goes away (some phones keep talking otherwise).
-  addEventListener('pagehide', () => synth.cancel());
+  addEventListener('pagehide', () => audio.pause());
 })();
 </script>
 </body>

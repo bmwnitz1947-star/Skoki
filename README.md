@@ -341,7 +341,7 @@ Opublikowana strona bez zapamiętanej gry startuje od razu w trybie demo; przyci
 
 ### Etap 21: opis projektu z czytaniem na głos
 
-`opis.html` (link „O projekcie” pod przyciskami wyboru pliku) to opis całego projektu dla gracza: co to jest, jak grać, tryby, tryb demo, gra z własnym plikiem, telefon, prawa autorskie, jak to powstało. Każdą część i całość można odsłuchać: czyta przeglądarka (Web Speech API), polskim głosem urządzenia, jeśli taki jest. Czyta zdanie po zdaniu, bo dłuższe teksty niektóre telefony ucinają, i podświetla czytaną część. Są przyciski pauzy i stopu.
+`opis.html` (link „O projekcie” pod przyciskami wyboru pliku) to opis całego projektu dla gracza: co to jest, jak grać, tryby, tryb demo, gra z własnym plikiem, telefon, prawa autorskie, jak to powstało. Każdą część i całość można odsłuchać z nagrań `web/audio/<id części>.mp3`, odtwarzanych zwykłym elementem audio, więc działa to na każdym telefonie (pierwsza wersja używała syntezatora mowy telefonu i na części telefonów milczała). Nagrania robi `tools/make-voice.py` programem espeak-ng (głos syntetyczny „pl”); po zmianie tekstu w `opis.html` trzeba go uruchomić ponownie. Czytana część jest podświetlona, są przyciski pauzy i stopu.
 
 ## Testy
 
